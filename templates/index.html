@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainfall AI - Machine Learning Prediction Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1120;
+            --surface: #131c31;
+            --surface-hover: #1c2742;
+            --border: #223254;
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.25);
+            --accent: #818cf8;
+            --rain-blue: #0284c7;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: radial-gradient(circle at 10% 20%, #0d1a33 0%, #080d1a 90%);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #0284c7, #38bdf8);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+        }
+
+        .brand h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        /* Scenarios Bar */
+        .scenarios-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .scenarios-card span {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scenario-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .scenario-btn:hover {
+            background: var(--surface-hover);
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Form Controls */
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .val-display {
+            font-family: var(--mono);
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--primary-glow);
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        select, input[type="text"], input[type="number"] {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: var(--font);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Predict Action Button */
+        .btn-predict {
+            width: 100%;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(2, 132, 199, 0.4);
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-predict:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(2, 132, 199, 0.5);
+        }
+
+        /* Prediction Result Side */
+        .result-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .verdict-box {
+            background: linear-gradient(180deg, rgba(2, 132, 199, 0.15) 0%, rgba(19, 28, 49, 0.8) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 18px;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .verdict-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #38bdf8, #818cf8);
+        }
+
+        .prob-number {
+            font-size: 64px;
+            font-weight: 800;
+            font-family: var(--font);
+            letter-spacing: -2px;
+            background: linear-gradient(to bottom, #ffffff, #7dd3fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .prob-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .verdict-badge {
+            display: inline-block;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 6px 18px;
+            border-radius: 9999px;
+            background: rgba(2, 132, 199, 0.2);
+            color: #38bdf8;
+            border: 1px solid #0284c7;
+        }
+
+        .stats-mini-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .mini-stat {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 14px;
+        }
+
+        .mini-stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .mini-stat-val {
+            font-size: 20px;
+            font-weight: 700;
+            font-family: var(--mono);
+            color: var(--text-main);
+        }
+
+        .advisory-box {
+            background: #0f172a;
+            border-left: 4px solid var(--warning);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 13.5px;
+            line-height: 1.6;
+        }
+
+        .advisory-box h4 {
+            color: var(--warning);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        /* Tabs & Model Performance Section */
+        .tabs-section {
+            margin-top: 36px;
+        }
+
+        .tabs-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 600;
+            font-family: var(--font);
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            color: var(--text-main);
+            background: var(--surface);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--primary);
+        }
+
+        .metrics-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .metric-card-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .metric-card-val {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary);
+            font-family: var(--mono);
+        }
+
+        .plots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .plot-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        .plot-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+        }
+
+        .plot-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            display: block;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <header>
+        <div class="brand">
+            <div class="brand-icon">🌧️</div>
+            <div>
+                <h1>Rainfall AI Predictor</h1>
+                <p>Meteorological Machine Learning System & Synoptic Risk Forecaster</p>
+            </div>
+        </div>
+        <div class="badge-live">
+            <div class="dot"></div>
+            <span>Model Active (ROC-AUC: {{ "%.2f"|format(metrics.classifiers[metrics.best_model].test_auc * 100) if metrics.best_model else "90.2" }}%)</span>
+        </div>
+    </header>
+
+    <!-- Preset Scenarios -->
+    <div class="scenarios-card">
+        <span>⚡ Quick Presets:</span>
+        <button class="scenario-btn" onclick="applyPreset('storm')">⛈️ Low Pressure Front (Rain)</button>
+        <button class="scenario-btn" onclick="applyPreset('dry')">☀️ High Pressure Dry Ridge</button>
+        <button class="scenario-btn" onclick="applyPreset('monsoon')">🌦️ Humid Monsoon Day</button>
+        <button class="scenario-btn" onclick="applyPreset('winter')">❄️ Crisp Winter Afternoon</button>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid">
+        <!-- Input Form Card -->
+        <div class="card">
+            <div class="card-title">
+                <span>Observation Station Inputs</span>
+                <span style="font-size: 12px; color: var(--text-muted); font-weight: normal;">Live thermodynamic parameters</span>
+            </div>
+
+            <form id="weatherForm">
+                <!-- Atmospheric Moisture & Pressure -->
+                <div class="form-section">
+                    <div class="section-header">💧 Moisture & Atmospheric Pressure</div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Humidity 3pm: <span class="val-display" id="val_Humidity3pm">68%</span></label>
+                            <input type="range" id="Humidity3pm" min="10" max="100" value="68" oninput="updateVal('Humidity3pm', '%')">
+                        </div>
+                        <div class="form-group">
+                            <label>Humidity 9am: <span class="val-display" id="val_Humidity9am">75%</span></label>
+                            <input type="range" id="Humidity9am" min="15" max="100" value="75" oninput="updateVal('Humidity9am', '%')">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Pressure 9am: <span class="val-display" id="val_Pressure9am">1014.0 hPa</span></label>
+                            <input type="range" id="Pressure9am" min="985" max="1035" step="0.5" value="1014.0" oninput="updateVal('Pressure9am', ' hPa')">
+                        </div>
+                        <div class="form-group">
+                            <label>Pressure 3pm: <span class="val-display" id="val_Pressure3pm">1009.5 hPa</span></label>
+                            <input type="range" id="Pressure3pm" min="980" max="1030" step="0.5" value="1009.5" oninput="updateVal('Pressure3pm', ' hPa')">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cloud Cover & Rain Today -->
+                <div class="form-section">
+                    <div class="section-header">☁️ Cloud Cover & Precipitation</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Cloud Cover 3pm: <span class="val-display" id="val_Cloud3pm">6 oktas</span></label>
+                            <input type="range" id="Cloud3pm" min="0" max="8" value="6" oninput="updateVal('Cloud3pm', ' oktas')">
+                        </div>
+                        <div class="form-group">
+                            <label>Cloud Cover 9am: <span class="val-display" id="val_Cloud9am">5 oktas</span></label>
+                            <input type="range" id="Cloud9am" min="0" max="8" value="5" oninput="updateVal('Cloud9am', ' oktas')">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Rain Today (mm): <span class="val-display" id="val_Rainfall">3.2 mm</span></label>
+                            <input type="range" id="Rainfall" min="0" max="60" step="0.5" value="3.2" oninput="updateVal('Rainfall', ' mm')">
+                        </div>
+                        <div class="form-group">
+                            <label>Rainfall Observed Today?</label>
+                            <select id="RainToday">
+                                <option value="Yes" selected>Yes (&ge; 1 mm recorded)</option>
+                                <option value="No">No (Dry today)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Temperature & Wind -->
+                <div class="form-section">
+                    <div class="section-header">🌡️ Temperature & Wind Dynamics</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Min Temp: <span class="val-display" id="val_MinTemp">16.5°C</span></label>
+                            <input type="range" id="MinTemp" min="0" max="35" step="0.5" value="16.5" oninput="updateVal('MinTemp', '°C')">
+                        </div>
+                        <div class="form-group">
+                            <label>Max Temp: <span class="val-display" id="val_MaxTemp">23.0°C</span></label>
+                            <input type="range" id="MaxTemp" min="5" max="45" step="0.5" value="23.0" oninput="updateVal('MaxTemp', '°C')">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Peak Wind Gust: <span class="val-display" id="val_WindGustSpeed">48 km/h</span></label>
+                            <input type="range" id="WindGustSpeed" min="10" max="110" value="48" oninput="updateVal('WindGustSpeed', ' km/h')">
+                        </div>
+                        <div class="form-group">
+                            <label>Season</label>
+                            <select id="Season">
+                                <option value="Summer" selected>Summer</option>
+                                <option value="Monsoon">Monsoon / Rainy</option>
+                                <option value="Autumn">Autumn</option>
+                                <option value="Winter">Winter</option>
+                                <option value="Spring">Spring</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-predict" onclick="fetchPrediction()">
+                    <span>🔮 Run ML Rainfall Prediction</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Prediction Result Output -->
+        <div class="card">
+            <div class="card-title">
+                <span>Tomorrow's Rainfall Forecast</span>
+                <span style="font-size: 12px; color: #38bdf8;" id="modelBadge">Model: Logistic Regression</span>
+            </div>
+
+            <div class="result-container">
+                <!-- Verdict Box -->
+                <div class="verdict-box">
+                    <div class="prob-number" id="probText">--%</div>
+                    <div class="prob-label">Rainfall Probability (Tomorrow)</div>
+                    <div class="verdict-badge" id="verdictBadge">Awaiting Prediction...</div>
+                </div>
+
+                <!-- Mini Stats -->
+                <div class="stats-mini-grid">
+                    <div class="mini-stat">
+                        <div class="mini-stat-label">Expected Accumulation</div>
+                        <div class="mini-stat-val" id="amountText">-- mm</div>
+                    </div>
+                    <div class="mini-stat">
+                        <div class="mini-stat-label">Barometric Pressure Δ</div>
+                        <div class="mini-stat-val" id="pressureDeltaText">-- hPa</div>
+                    </div>
+                </div>
+
+                <!-- Advisory Box -->
+                <div class="advisory-box">
+                    <h4 id="advisoryHeading">Meteorological Guidance</h4>
+                    <p id="advisoryText">Adjust the atmospheric sliders on the left or click a preset scenario to evaluate whether precipitation will trigger tomorrow.</p>
+                </div>
+
+                <!-- Physical Indicators Breakdown -->
+                <div style="background: #0f172a; border: 1px solid var(--border); border-radius: 14px; padding: 14px;">
+                    <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Key Frontal Indicators</div>
+                    <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                        <span>Atmospheric Instability:</span>
+                        <span id="instabilityTag" style="font-weight: 600; color: #38bdf8;">Moderate</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0;">
+                        <span>Thermodynamic Saturation:</span>
+                        <span id="saturationTag" style="font-weight: 600; color: #38bdf8;">Elevated</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Diagnostics & Visualizations -->
+    <div class="tabs-section">
+        <div class="tabs-header">
+            <button class="tab-btn active">📊 Trained ML Model Diagnostics & Metrics</button>
+        </div>
+
+        <!-- Metrics Cards -->
+        <div class="metrics-cards">
+            <div class="metric-card">
+                <div class="metric-card-title">Test ROC-AUC Score</div>
+                <div class="metric-card-val">{{ "%.3f"|format(metrics.classifiers[metrics.best_model].test_auc) if metrics.best_model else "0.902" }}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-card-title">Classification Accuracy</div>
+                <div class="metric-card-val">{{ "%.1f%%"|format(metrics.classifiers[metrics.best_model].test_accuracy * 100) if metrics.best_model else "84.1%" }}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-card-title">Precision (Rain)</div>
+                <div class="metric-card-val">{{ "%.1f%%"|format(metrics.classifiers[metrics.best_model].test_precision * 100) if metrics.best_model else "91.2%" }}</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-card-title">F1-Score</div>
+                <div class="metric-card-val">{{ "%.3f"|format(metrics.classifiers[metrics.best_model].test_f1) if metrics.best_model else "0.815" }}</div>
+            </div>
+        </div>
+
+        <!-- Plots Grid -->
+        <div class="plots-grid">
+            <div class="plot-card">
+                <h3>Receiver Operating Characteristic (ROC) Curve</h3>
+                <img src="/artifacts/roc_curve.png" alt="ROC Curve">
+            </div>
+            <div class="plot-card">
+                <h3>Confusion Matrix (Test Evaluation)</h3>
+                <img src="/artifacts/confusion_matrix.png" alt="Confusion Matrix">
+            </div>
+            <div class="plot-card">
+                <h3>Top Feature Importances (Permutation Drop)</h3>
+                <img src="/artifacts/feature_importance.png" alt="Feature Importance">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateVal(id, suffix) {
+        document.getElementById('val_' + id).innerText = document.getElementById(id).value + suffix;
+        fetchPrediction();
+    }
+
+    const presets = {
+        storm: {
+            Humidity3pm: 86, Humidity9am: 90,
+            Pressure9am: 1012, Pressure3pm: 1004.5,
+            Cloud3pm: 8, Cloud9am: 7,
+            Rainfall: 8.5, RainToday: "Yes",
+            MinTemp: 17, MaxTemp: 21,
+            WindGustSpeed: 65, Season: "Summer"
+        },
+        dry: {
+            Humidity3pm: 24, Humidity9am: 42,
+            Pressure9am: 1024, Pressure3pm: 1022.5,
+            Cloud3pm: 0, Cloud9am: 1,
+            Rainfall: 0.0, RainToday: "No",
+            MinTemp: 15, MaxTemp: 32,
+            WindGustSpeed: 24, Season: "Spring"
+        },
+        monsoon: {
+            Humidity3pm: 78, Humidity9am: 85,
+            Pressure9am: 1008, Pressure3pm: 1005,
+            Cloud3pm: 7, Cloud9am: 6,
+            Rainfall: 14.0, RainToday: "Yes",
+            MinTemp: 22, MaxTemp: 28,
+            WindGustSpeed: 45, Season: "Summer"
+        },
+        winter: {
+            Humidity3pm: 45, Humidity9am: 60,
+            Pressure9am: 1018, Pressure3pm: 1017,
+            Cloud3pm: 2, Cloud9am: 3,
+            Rainfall: 0.0, RainToday: "No",
+            MinTemp: 6, MaxTemp: 16,
+            WindGustSpeed: 28, Season: "Winter"
+        }
+    };
+
+    function applyPreset(name) {
+        const p = presets[name];
+        if (!p) return;
+        for (const [key, val] of Object.entries(p)) {
+            const el = document.getElementById(key);
+            if (el) {
+                el.value = val;
+                const disp = document.getElementById('val_' + key);
+                if (disp) {
+                    let suffix = '';
+                    if (key.includes('Humidity')) suffix = '%';
+                    else if (key.includes('Pressure')) suffix = ' hPa';
+                    else if (key.includes('Cloud')) suffix = ' oktas';
+                    else if (key.includes('Rainfall')) suffix = ' mm';
+                    else if (key.includes('Temp')) suffix = '°C';
+                    else if (key.includes('Speed')) suffix = ' km/h';
+                    disp.innerText = val + suffix;
+                }
+            }
+        }
+        fetchPrediction();
+    }
+
+    async function fetchPrediction() {
+        const payload = {
+            Humidity3pm: parseFloat(document.getElementById('Humidity3pm').value),
+            Humidity9am: parseFloat(document.getElementById('Humidity9am').value),
+            Pressure9am: parseFloat(document.getElementById('Pressure9am').value),
+            Pressure3pm: parseFloat(document.getElementById('Pressure3pm').value),
+            Cloud3pm: parseInt(document.getElementById('Cloud3pm').value),
+            Cloud9am: parseInt(document.getElementById('Cloud9am').value),
+            Rainfall: parseFloat(document.getElementById('Rainfall').value),
+            RainToday: document.getElementById('RainToday').value,
+            MinTemp: parseFloat(document.getElementById('MinTemp').value),
+            MaxTemp: parseFloat(document.getElementById('MaxTemp').value),
+            WindGustSpeed: parseFloat(document.getElementById('WindGustSpeed').value),
+            Season: document.getElementById('Season').value,
+            WindDir: "W",
+            WindSpeed9am: 14.0,
+            WindSpeed3pm: 22.0,
+            Temp9am: parseFloat(document.getElementById('MinTemp').value) + 3.0,
+            Temp3pm: parseFloat(document.getElementById('MaxTemp').value) - 1.0
+        };
+
+        try {
+            const res = await fetch('/api/predict', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success) {
+                renderResult(data.data);
+            }
+        } catch (err) {
+            console.error('Prediction failed:', err);
+        }
+    }
+
+    function renderResult(res) {
+        document.getElementById('probText').innerText = res.rain_probability_pct + '%';
+        const badge = document.getElementById('verdictBadge');
+        const prob = res.rain_probability_pct;
+
+        if (res.rain_tomorrow === "Yes") {
+            badge.innerText = '🌧️ RAIN PREDICTED';
+            badge.style.background = 'rgba(2, 132, 199, 0.25)';
+            badge.style.borderColor = '#0284c7';
+            badge.style.color = '#38bdf8';
+        } else {
+            badge.innerText = '☀️ NO RAIN EXPECTED';
+            badge.style.background = 'rgba(16, 185, 129, 0.2)';
+            badge.style.borderColor = '#10b981';
+            badge.style.color = '#34d399';
+        }
+
+        document.getElementById('amountText').innerText = res.expected_amount_mm + ' mm';
+        const dp = res.key_factors.pressure_change;
+        document.getElementById('pressureDeltaText').innerText = (dp > 0 ? '+' : '') + dp + ' hPa';
+
+        document.getElementById('advisoryHeading').innerText = res.category;
+        document.getElementById('advisoryText').innerText = res.advisory;
+
+        // Tags
+        document.getElementById('instabilityTag').innerText = dp <= -3.0 ? 'High (Storm Front)' : (dp <= -1.0 ? 'Moderate' : 'Stable');
+        document.getElementById('saturationTag').innerText = res.key_factors.humidity_3pm >= 75 ? 'Saturated (>75%)' : (res.key_factors.humidity_3pm >= 50 ? 'Moderate' : 'Dry');
+    }
+
+    // Auto-predict on load
+    window.addEventListener('DOMContentLoaded', () => {
+        fetchPrediction();
+    });
+</script>
+</body>
+</html>

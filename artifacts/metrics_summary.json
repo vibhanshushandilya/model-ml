@@ -1,0 +1,75 @@
+{
+    "best_model": "Logistic Regression",
+    "classifiers": {
+        "Logistic Regression": {
+            "cv_auc_mean": 0.9157556235709261,
+            "test_accuracy": 0.841,
+            "test_precision": 0.9114583333333334,
+            "test_recall": 0.7368421052631579,
+            "test_f1": 0.8149010477299186,
+            "test_auc": 0.9018466165413535
+        },
+        "Random Forest": {
+            "cv_auc_mean": 0.9077283124707713,
+            "test_accuracy": 0.84,
+            "test_precision": 0.9155672823218998,
+            "test_recall": 0.7305263157894737,
+            "test_f1": 0.8126463700234192,
+            "test_auc": 0.8865122807017543
+        },
+        "Hist Gradient Boosting": {
+            "cv_auc_mean": 0.9049459164397057,
+            "test_accuracy": 0.841,
+            "test_precision": 0.8891625615763546,
+            "test_recall": 0.76,
+            "test_f1": 0.8195232690124858,
+            "test_auc": 0.8927037593984963
+        }
+    },
+    "regressor": {
+        "rmse": 14.028382521319228,
+        "r2": -0.02123029682121147
+    },
+    "top_features": [
+        [
+            "Cloud3pm",
+            0.020361303258145426
+        ],
+        [
+            "CloudAvg",
+            0.00917894736842113
+        ],
+        [
+            "Humidity3pm",
+            0.00872741854636605
+        ],
+        [
+            "HumidityAvg",
+            0.0077778446115289055
+        ],
+        [
+            "PressureChange",
+            0.00729824561403516
+        ],
+        [
+            "Humidity9am",
+            0.004083007518797088
+        ],
+        [
+            "Pressure3pm",
+            0.0024380952380953502
+        ],
+        [
+            "HumidityChange",
+            0.002178245614035168
+        ],
+        [
+            "WindGustSpeed",
+            0.0021758395989976086
+        ],
+        [
+            "RainToday",
+            0.0017122807017545094
+        ]
+    ]
+}
